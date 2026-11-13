@@ -40,8 +40,9 @@
 
 | 文档 | 说明 |
 |---|---|
+| [go-live-runbook.md](go-live-runbook.md) | 上线执行 runbook（阶段顺序、验收判据、回滚） |
 | [prod-deploy-drill-2026-11-10.md](prod-deploy-drill-2026-11-10.md) | 生产编排（prod profile）本机部署演练 |
-| [miniprogram-go-live-checklist.md](miniprogram-go-live-checklist.md) | 小程序上线部署可执行清单 |
+| [miniprogram-go-live-checklist.md](miniprogram-go-live-checklist.md) | 小程序上线部署可执行清单（准备项盘点） |
 | [../backend/README.md](../backend/README.md) | Docker Compose 部署、Nginx、证书挂载与镜像源说明 |
 
 > 证书文件放在 `backend/nginx/certs/`（不入库）；生产 compose 使用 `prod` profile，并在内部固定网段内启用代理头信任。
