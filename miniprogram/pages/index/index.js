@@ -99,7 +99,7 @@ Page({
         '对话内容采用加密存储，你可随时导出或删除全部数据。' +
         '本产品为校园心理陪伴工具，不提供医疗诊断。' +
         '是否同意《隐私政策》并开始使用？',
-      confirmText: '同意并继续',
+      confirmText: '同意',
       cancelText: '暂不同意',
       success: (res) => {
         this._consentPrompted = false
