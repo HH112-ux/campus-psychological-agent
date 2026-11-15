@@ -71,14 +71,31 @@ Page({
     this._streamText = ''
     this._sseTask = null
     this._recordTimer = null
+    this._initOptions = options || {}
+    this._initing = false
+    this._initFailed = false
     this.app = getApp()
     this._initRecorder()
+    this._init()
+  },
 
-    api
+  // tab 切换只触发 onShow，不重新走 onLoad；首次初始化失败（如后端未就绪、网络抖动）
+  // 后回到本页时自动重试，避免页面永久停在「对话正在准备中」
+  onShow() {
+    if (!this.data.ready && !this._initing && this._initFailed) this._init()
+  },
+
+  _init() {
+    if (this._initing || this.data.ready) return Promise.resolve()
+    this._initing = true
+    const options = this._initOptions || {}
+
+    return api
       .ensureLogin()
       .then(() => this.detectChunk())
       .then(() => {
-        if (options && options.session_id) {
+        if (this.data.sessionId) return this.loadDetail()
+        if (options.session_id) {
           this.setData({ sessionId: options.session_id })
           return this.loadDetail()
         }
@@ -87,12 +104,14 @@ Page({
       .then(() => {
         // 就绪后同步刷新发送可用态（用户可能已在输入框敲好内容）
         const v = this.data.inputValue
+        this._initFailed = false
         this.setData({
           ready: true,
           canSend: v.trim().length > 0 && v.length <= MAX_LEN && !this.data.sending,
         })
       })
       .catch((err) => {
+        this._initFailed = true
         // B-3：未同意隐私政策，服务端返回 2007；对话页不建会话，引导回首页同意
         if (err && err.code === 2007) {
           wx.showModal({
@@ -115,6 +134,9 @@ Page({
         } else {
           wx.showToast({ title: (err && err.message) || '加载失败', icon: 'none' })
         }
+      })
+      .finally(() => {
+        this._initing = false
       })
   },
 
@@ -302,7 +324,9 @@ Page({
       return
     }
     if (!this.data.ready) {
-      wx.showToast({ title: '对话正在准备中，请稍候', icon: 'none' })
+      // 初始化失败过就先重试一次，别让用户只看到一句没有下文的提示
+      if (this._initFailed && !this._initing) this._init()
+      wx.showToast({ title: '正在重新连接，请稍候', icon: 'none' })
       return
     }
     if (!this.data.sessionId) {
