@@ -1,8 +1,14 @@
 # 心屿 · 校园心理咨询智能陪伴 Agent
 
+[![CI](https://github.com/HH112-ux/campus-psychological-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/HH112-ux/campus-psychological-agent/actions/workflows/ci.yml)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.143-009688.svg)](https://fastapi.tiangolo.com/)
+[![Source-visible](https://img.shields.io/badge/License-Source--visible-orange.svg)](SOURCE-VISIBLE)
+
 面向高校学生的微信小程序：随时与 AI 陪伴者「小屿」多轮对话倾诉，系统识别焦虑、抑郁等情绪并给出疏导建议，长期沉淀为情绪日志；识别到持续低落或危机信号时，主动递上专业求助资源。
 
 > **定位**：倾诉出口 + 自我觉察 + 专业资源的桥。**不输出诊断结论、不推荐药物、不宣称治疗作用、不替代专业心理咨询。**
+> **许可**：源码可见（source-visible），非开源项目，保留所有权利；禁止商用与再分发，详见 [SOURCE-VISIBLE](SOURCE-VISIBLE)。
 
 ## 功能范围
 
@@ -15,6 +21,27 @@
 - **隐私与数据权利**：服务端强制隐私同意、对话与记忆加密存储、数据导出、到期物理删除。
 
 **明确不做**：医疗诊断、用药建议、疗效承诺、危机现场处置（仅转介）。
+
+## 架构与安全流程
+
+```mermaid
+flowchart TD
+    U["微信小程序<br/>原生 WXML / WXSS / JavaScript"] -->|"HTTPS · SSE"| N["Nginx 反向代理"]
+    N --> A["FastAPI 后端<br/>JWT 鉴权 · 隐私同意校验"]
+    A --> S["内容安全 msgSecCheck<br/>限流 30 条/小时 · 单会话 50 轮上限"]
+    S --> C{"本地危机词库检测<br/>确定性规则，不经过模型"}
+    C -->|"high 命中"| H["固定危机话术 + 求助资源<br/>记录风险事件，不调用大模型"]
+    C -->|"mid / 未命中"| L["LLMProvider 路由<br/>智谱 GLM 主模型 / 轻量档 · 可选通义千问备用"]
+    L --> F["输出合规过滤<br/>诊断结论 / 药物推荐 / 疗效宣称 → 安全话术"]
+    F --> P["加密落库<br/>后台抽取长期记忆 · 回复后异步识别情绪"]
+    H --> DB[("MongoDB 7<br/>加密会话、消息、记忆、情绪日志、风险事件")]
+    P --> DB
+    A -.-> R[("Redis 7 · 可选<br/>限流与跨实例计数，不可达时降级进程内")]
+    C -.->|"mid 命中"| K["正常回复后补发危机资源卡片"]
+```
+
+- **确定性安全优先**：高危表达命中本地词库即短路为固定话术与求助资源，不进入模型；模型输出再经合规规则过滤。
+- **隐私与数据权利**：会话与长期记忆加密存储，支持导出、单条删除与到期物理删除；语音转写后音频即弃，不落库、不落盘。
 
 ## 技术栈
 
