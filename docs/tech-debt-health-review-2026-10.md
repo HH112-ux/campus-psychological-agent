@@ -57,7 +57,7 @@
 | D3 | 小程序端零自动化测试 | `miniprogram/` 无测试目录 | 一期策略性取舍（intentional debt）；二期建议至少为 `sse.js` 断帧缓冲补单测（上线后回归痛点） | 1 天 |
 | D4 | `config.py` 已 184 行持续增长 | [config.py](file:///Users/caspian/Projects/ai-agent/archived/campus-psychological-agent/backend/app/config.py) | 尚未构成认知过载，每新增能力 +1 节；观察至 ~300 行再按域拆分 | 观察项 |
 | D5 | 微信服务端 token 缓存为进程内 | [wechat.py](file:///Users/caspian/Projects/ai-agent/archived/campus-psychological-agent/backend/app/services/wechat.py#L59-L117) | 多实例下各自刷新，stable_token 有并发保护，微信侧允许多 token 并存，影响可忽略 | 不修 |
-| D6 | E3 长会话摘要压缩 deferred | CHANGELOG Unreleased 段 | intentional debt，有明确记录与重启前置条件（先扩 E1 评估集），处理得当 | 保持 deferred |
+| D6 | E3 长会话摘要压缩 deferred | CHANGELOG 0.1.0 段 | intentional debt，有明确记录与重启前置条件（先扩 E1 评估集），处理得当 | 保持 deferred |
 
 > 历史债务处置确认：2026-10-20 基线报告的 W1（privacy 集合散弹）→ 已由 `user_data_registry.py` 登记表闭环；W2（三处复制）→ `core/llm_json.py` / `core/text.py` / `core/metrics.py` 已收敛；W3（进程内计数）→ `core/counter.py` 双后端；W4（测试顺序依赖）→ conftest 快照还原。PR Review 97/100 的 S1–S3（配置名漂移 / 样板收敛 / TTL 原子化）亦已闭环。**存量代码债处置纪律良好，本期新增债务集中于「上线工程化」。**
 
