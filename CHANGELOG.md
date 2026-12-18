@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-18
+
+> 首个公开版本记录：汇总 m0–m4 里程碑及后续门控增强，包含可运行后端与小程序、确定性危机转介、隐私与评估门禁。项目为 source-visible，不是医疗器械，尚未完成 m5 提审与正式上线；完整启动方式与已知限制见对应 GitHub Release。
+
 ### 二期体验深项（m7 · E3 模型路由与成本基线 · 部分完成）
 
 - **E3 模型路由（启发式分流）**：新增 `app/llm/router.py` —— `select_tier(content, crisis_level, latest_emotion)` 规则分流：危机非 none、负面情绪（anxious/depressed/angry）、内容超 `cost_routing_light_max_chars` 均走主档；仅在「短句 + 无危机 + 非负面」时走轻量档。零额外 LLM 调用、零额外延迟。默认 `COST_ROUTING_ENABLED=false`，行为与改造前完全一致；开启后轻量档同样继承 E2 的主备容灾。
